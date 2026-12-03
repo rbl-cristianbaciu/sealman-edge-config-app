@@ -217,6 +217,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/users/{user_id}/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put User Admin */
+        put: operations["put_user_admin_auth_users__user_id__admin_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/users/{user_id}/teams": {
         parameters: {
             query?: never;
@@ -605,6 +622,63 @@ export interface paths {
         head?: never;
         /** Patch-update service data */
         patch: operations["update_service_services__service_id__patch"];
+        trace?: never;
+    };
+    "/endpoints/{endpoint_id}/files/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an endpoint file */
+        get: operations["download_endpoint_file_endpoints__endpoint_id__files__field__get"];
+        /** Upload an endpoint file */
+        put: operations["upload_endpoint_file_endpoints__endpoint_id__files__field__put"];
+        post?: never;
+        /** Remove an endpoint file */
+        delete: operations["remove_endpoint_file_endpoints__endpoint_id__files__field__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/services/{service_id}/files/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a service file */
+        get: operations["download_service_file_services__service_id__files__field__get"];
+        /** Upload a service file */
+        put: operations["upload_service_file_services__service_id__files__field__put"];
+        post?: never;
+        /** Remove a service file */
+        delete: operations["remove_service_file_services__service_id__files__field__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/devices/{device_id}/files/{field}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a device file */
+        get: operations["download_device_file_devices__device_id__files__field__get"];
+        /** Upload a device file */
+        put: operations["upload_device_file_devices__device_id__files__field__put"];
+        post?: never;
+        /** Remove a device file */
+        delete: operations["remove_device_file_devices__device_id__files__field__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/device-types": {
@@ -2612,10 +2686,6 @@ export interface components {
         };
         /** ExtensionDetail */
         ExtensionDetail: {
-            /** Initial internal key issuance (unchanged by rotation). */
-            internal_key_created_at?: string | null;
-            /** Most recent internal key rotation, or null before the first rotation. */
-            internal_key_rotated_at?: string | null;
             /**
              * Schema Version
              * @constant
@@ -2630,7 +2700,7 @@ export interface components {
             description: string;
             /** Upstreams */
             upstreams: {
-                [key: string]: components["schemas"]["HttpUpstreamDetail"] | components["schemas"]["IotedgeUpstreamDetail"];
+                [key: string]: components["schemas"]["HttpUpstreamDetail"] | components["schemas"]["IotedgeUpstreamDetail"] | components["schemas"]["UiUpstreamDetail"];
             };
             /** Actions */
             actions?: components["schemas"]["ActionSpec"][];
@@ -2642,6 +2712,10 @@ export interface components {
              * @default false
              */
             enabled: boolean;
+            /** Internal Key Created At */
+            readonly internal_key_created_at?: string | null;
+            /** Internal Key Rotated At */
+            readonly internal_key_rotated_at?: string | null;
         };
         /** ExtensionHealthCheckResult */
         ExtensionHealthCheckResult: {
@@ -2668,7 +2742,7 @@ export interface components {
             description: string;
             /** Upstreams */
             upstreams: {
-                [key: string]: components["schemas"]["HttpUpstreamSpec"] | components["schemas"]["IotedgeUpstreamSpec"];
+                [key: string]: components["schemas"]["HttpUpstreamSpec"] | components["schemas"]["IotedgeUpstreamSpec"] | components["schemas"]["UiUpstreamSpec"];
             };
             /** Actions */
             actions?: components["schemas"]["ActionSpec"][];
@@ -2676,17 +2750,17 @@ export interface components {
             routes: components["schemas"]["RouteSpec"][];
             ui?: components["schemas"]["ExtensionUi"] | null;
         };
-        /** ExtensionUi */
+        /**
+         * ExtensionUi
+         * @description The panels an extension contributes. Where its bundle comes from (entry, remote name, who may
+         *     download it) is declared by the extension's `ui` upstream.
+         */
         ExtensionUi: {
             /**
              * Contractversion
              * @constant
              */
             contractVersion: 1;
-            /** Entry */
-            entry: string;
-            /** Remotename */
-            remoteName: string;
             /** Contributions */
             contributions: components["schemas"]["UiContribution"][];
         };
@@ -2717,7 +2791,7 @@ export interface components {
              * @description Data type of the field value
              * @enum {string}
              */
-            type: "string" | "boolean" | "integer" | "number" | "list";
+            type: "string" | "boolean" | "integer" | "number" | "list" | "file";
             /**
              * Label
              * @description Human-readable label for UI display
@@ -2768,6 +2842,11 @@ export interface components {
             } | null;
             /** Server-provided display order of list item fields. */
             item_order?: string[] | null;
+            /**
+             * Secret
+             * @description type=file only: if true, the file is a secret (a private key) that is never shown or downloaded
+             */
+            secret?: boolean | null;
         };
         /** FieldDefinitionUpdate */
         FieldDefinitionUpdate: {
@@ -2775,7 +2854,7 @@ export interface components {
              * Type
              * @description Data type of the field value
              */
-            type?: ("string" | "boolean" | "integer" | "number" | "list") | null;
+            type?: ("string" | "boolean" | "integer" | "number" | "list" | "file") | null;
             /**
              * Label
              * @description Human-readable label for UI display
@@ -2819,6 +2898,11 @@ export interface components {
             item_fields?: {
                 [key: string]: components["schemas"]["FieldDefinition"] | null;
             } | null;
+            /**
+             * Secret
+             * @description type=file only: if true, the file is a secret (a private key) that is never shown or downloaded
+             */
+            secret?: boolean | null;
             /** Response-only; omit on writes (only null is accepted). */
             item_order?: null;
         };
@@ -4415,6 +4499,57 @@ export interface components {
             requiredAction?: string | null;
         };
         /**
+         * UiUpstreamSpec
+         * @description An HTTP server that serves an extension's UI bundle (Module Federation remote) to the
+         *     Sealman API, which delivers it to signed-in browsers under /ext-ui/<extension name>/.
+         *     It is never a target of manifest routes. At most one per extension.
+         */
+        UiUpstreamSpec: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ui";
+            /** Base Url */
+            base_url: string;
+            /** Entry */
+            entry: string;
+            /** Remote Name */
+            remote_name: string;
+            /** Required Action */
+            required_action?: string | null;
+            /** Health Path */
+            health_path?: string | null;
+        };
+        /** UiUpstreamDetail */
+        UiUpstreamDetail: {
+            /** Last Checked At */
+            last_checked_at?: string | null;
+            /**
+             * Last Status
+             * @default unknown
+             * @enum {string}
+             */
+            last_status: "unknown" | "healthy" | "unhealthy";
+            /** Last Detail */
+            last_detail?: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "ui";
+            /** Base Url */
+            base_url: string;
+            /** Entry */
+            entry: string;
+            /** Remote Name */
+            remote_name: string;
+            /** Required Action */
+            required_action?: string | null;
+            /** Health Path */
+            health_path?: string | null;
+        };
+        /**
          * UpstreamHealthStatus
          * @description Server-computed by POST /extensions/{name}/health-check and persisted, so every
          *     caller reads the same last-known value. There is no expiry; `last_checked_at`'s age
@@ -4431,6 +4566,11 @@ export interface components {
             last_status: "unknown" | "healthy" | "unhealthy";
             /** Last Detail */
             last_detail?: string | null;
+        };
+        /** UserAdminUpdateRequest */
+        UserAdminUpdateRequest: {
+            /** Is Admin */
+            is_admin: boolean;
         };
         /** UserListResponse */
         UserListResponse: components["schemas"]["UserWithTeamsResponse"][];
@@ -4496,6 +4636,11 @@ export interface components {
             is_admin: boolean;
             /** Is New */
             is_new: boolean;
+            /**
+             * Admin Granted
+             * @default false
+             */
+            admin_granted: boolean;
             /** Last Active */
             last_active?: string | null;
             /**
@@ -4594,17 +4739,22 @@ export interface components {
             description: string;
             /** Upstreams */
             upstreams: {
-                [key: string]: components["schemas"]["HttpUpstreamDetail"] | components["schemas"]["IotedgeUpstreamDetail"];
+                [key: string]: components["schemas"]["HttpUpstreamDetail"] | components["schemas"]["IotedgeUpstreamDetail"] | components["schemas"]["UiUpstreamDetail"];
             };
             /** Actions */
             actions?: components["schemas"]["ActionSpec"][];
             /** Routes */
             routes: components["schemas"]["RouteDetail"][];
+            ui?: components["schemas"]["ExtensionUi"] | null;
             /**
              * Enabled
              * @default false
              */
             enabled: boolean;
+            /** Internal Key Created At */
+            readonly internal_key_created_at?: string | null;
+            /** Internal Key Rotated At */
+            readonly internal_key_rotated_at?: string | null;
             /** Internal Key */
             internal_key: string;
         };
@@ -5109,6 +5259,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_user_admin_auth_users__user_id__admin_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserAdminUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserWithTeamsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -6497,6 +6682,309 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ServiceResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_endpoint_file_endpoints__endpoint_id__files__field__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_endpoint_file_endpoints__endpoint_id__files__field__put: {
+        parameters: {
+            query: {
+                /** @description File name */
+                name: string;
+            };
+            header?: never;
+            path: {
+                endpoint_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_endpoint_file_endpoints__endpoint_id__files__field__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                endpoint_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_service_file_services__service_id__files__field__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_service_file_services__service_id__files__field__put: {
+        parameters: {
+            query: {
+                /** @description File name */
+                name: string;
+            };
+            header?: never;
+            path: {
+                service_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_service_file_services__service_id__files__field__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                service_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_device_file_devices__device_id__files__field__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_device_file_devices__device_id__files__field__put: {
+        parameters: {
+            query: {
+                /** @description File name */
+                name: string;
+            };
+            header?: never;
+            path: {
+                device_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_device_file_devices__device_id__files__field__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                device_id: string;
+                field: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
